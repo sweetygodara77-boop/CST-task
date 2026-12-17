@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Grading System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="sheet">
+    <h1>Student Grading System</h1>
+
+    <label for="studentName">Student name</label>
+    <input type="text" id="studentName" placeholder="Enter student name">
+
+    <label for="marks">Marks (out of 100)</label>
+    <input type="number" id="marks" min="0" max="100" placeholder="0 to 100">
+
+    <button type="button" onclick="calculateGrade()">Calculate Grade</button>
+
+    <div id="result" aria-live="polite"></div>
+
+    <table>
+      <caption>Grading criteria</caption>
+      <tr><th>Marks</th><th>Grade</th></tr>
+      <tr><td>90 to 100</td><td>A+</td></tr>
+      <tr><td>80 to 89</td><td>A</td></tr>
+      <tr><td>70 to 79</td><td>B</td></tr>
+      <tr><td>60 to 69</td><td>C</td></tr>
+      <tr><td>40 to 59</td><td>D</td></tr>
+      <tr><td>Below 40</td><td>Fail</td></tr>
+    </table>
+  </main>
+
+  <script>
+    function calculateGrade() {
+      // Store the inputs in variables
+      let name = document.getElementById("studentName").value.trim();
+      let marksText = document.getElementById("marks").value;
+      let marks = Number(marksText);
+      let result = document.getElementById("result");
+      let grade;
+
+      // Validate the inputs
+      if (name === "") {
+        result.className = "error";
+        result.textContent = "Please enter the student's name.";
+        return;
+      }
+      if (marksText === "" || marks < 0 || marks > 100) {
+        result.className = "error";
+        result.textContent = "Invalid marks. Enter a number from 0 to 100.";
+        return;
+      }
+
+      // Decide the grade
+      if (marks >= 90) {
+        grade = "A+";
+      } else if (marks >= 80) {
+        grade = "A";
+      } else if (marks >= 70) {
+        grade = "B";
+      } else if (marks >= 60) {
+        grade = "C";
+      } else if (marks >= 40) {
+        grade = "D";
+      } else {
+        grade = "Fail";
+      }
+
+      // Display name, marks and grade
+      result.className = grade === "Fail" ? "fail" : "pass";
+      result.innerText = "Name: " + name + "\nMarks: " + marks + " / 100\nGrade: " + grade;
+    }
+  </script>
+</body>
+</html>

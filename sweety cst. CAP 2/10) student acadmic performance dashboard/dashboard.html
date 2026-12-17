@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Academic Performance Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+  <!-- Part A: HTML structure -->
+  <header class="page-header">
+    <h1>Student Academic Performance Dashboard</h1>
+  </header>
+
+  <main class="dashboard">
+
+    <form id="studentForm" class="form-box">
+      <div class="sections">
+
+        <!-- Student details section -->
+        <section class="details">
+          <h2>Student Details</h2>
+
+          <label for="studentName">Student Name</label>
+          <input type="text" id="studentName" placeholder="Enter full name" required>
+
+          <label for="studentId">Student ID</label>
+          <input type="number" id="studentId" placeholder="Enter student ID" min="1" required>
+
+          <label for="course">Course</label>
+          <select id="course" required>
+            <option value="">-- Select Course --</option>
+            <option value="BCA">BCA</option>
+            <option value="B.Tech">B.Tech</option>
+            <option value="BBA">BBA</option>
+            <option value="B.Sc">B.Sc</option>
+          </select>
+
+          <p class="group-title">Gender</p>
+          <div class="option-row">
+            <label><input type="radio" name="gender" value="Male" checked> Male</label>
+            <label><input type="radio" name="gender" value="Female"> Female</label>
+            <label><input type="radio" name="gender" value="Other"> Other</label>
+          </div>
+
+          <p class="group-title">Subjects</p>
+          <ul class="subject-list">
+            <li><label><input type="checkbox" name="subject" value="Mathematics" checked> Mathematics</label></li>
+            <li><label><input type="checkbox" name="subject" value="Programming" checked> Programming</label></li>
+            <li><label><input type="checkbox" name="subject" value="Physics" checked> Physics</label></li>
+          </ul>
+        </section>
+
+        <!-- Marks section -->
+        <section class="marks">
+          <h2>Marks (out of 100)</h2>
+
+          <label for="marksMathematics">Mathematics</label>
+          <input type="number" id="marksMathematics" placeholder="Enter marks" min="0" max="100" required>
+
+          <label for="marksProgramming">Programming</label>
+          <input type="number" id="marksProgramming" placeholder="Enter marks" min="0" max="100" required>
+
+          <label for="marksPhysics">Physics</label>
+          <input type="number" id="marksPhysics" placeholder="Enter marks" min="0" max="100" required>
+
+          <div class="buttons">
+            <button type="button" id="calcBtn" class="btn">Calculate Performance</button>
+            <button type="reset" id="resetBtn" class="btn btn-secondary">Reset</button>
+          </div>
+        </section>
+
+      </div>
+    </form>
+
+    <!-- Result area -->
+    <section id="resultBox" class="result-box">
+      <h2>Performance Report</h2>
+      <p id="message" class="placeholder-text">Fill in the form and click "Calculate Performance".</p>
+      <ul id="resultList" class="result-list"></ul>
+    </section>
+
+  </main>
+
+  <!-- Part C: JavaScript -->
+  <script>
+    // Subjects used by the dashboard (name and the id of its marks field)
+    var subjects = [
+      { name: "Mathematics", fieldId: "marksMathematics" },
+      { name: "Programming", fieldId: "marksProgramming" },
+      { name: "Physics",     fieldId: "marksPhysics" }
+    ];
+
+    var message = document.getElementById("message");
+    var resultList = document.getElementById("resultList");
+
+    // Shows a line of text in the result list using DOM methods
+    function addResult(label, value, extraClass) {
+      var item = document.createElement("li");
+      var strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      var span = document.createElement("span");
+      span.textContent = value;
+      if (extraClass) {
+        span.className = extraClass;
+      }
+      item.appendChild(strong);
+      item.appendChild(span);
+      resultList.appendChild(item);
+    }
+
+    function showError(text) {
+      resultList.innerHTML = "";
+      message.textContent = text;
+      message.className = "error-text";
+    }
+
+    function calculatePerformance() {
+      resultList.innerHTML = "";
+
+      // Variables storing the student's details
+      var studentName = document.getElementById("studentName").value.trim();
+      var studentId = document.getElementById("studentId").value;
+      var course = document.getElementById("course").value;
+      var gender = document.querySelector('input[name="gender"]:checked').value;
+
+      if (studentName === "" || studentId === "" || course === "") {
+        showError("Please enter the student name, student ID and select a course.");
+        return;
+      }
+
+      // Collect marks of the selected subjects
+      var selected = [];
+      var totalMarks = 0;
+      var allValid = true;
+      var passedAll = true;
+      var chosenSubjects = document.querySelectorAll('input[name="subject"]:checked');
+
+      for (var i = 0; i < subjects.length; i++) {
+        var isChosen = false;
+        for (var j = 0; j < chosenSubjects.length; j++) {
+          if (chosenSubjects[j].value === subjects[i].name) {
+            isChosen = true;
+          }
+        }
+        if (!isChosen) {
+          continue;
+        }
+
+        var raw = document.getElementById(subjects[i].fieldId).value;
+        var marks = Number(raw);
+
+        // Comparison + logical operators to validate marks (0 to 100)
+        if (raw === "" || marks < 0 || marks > 100) {
+          allValid = false;
+        }
+        // Comparison to check pass in each subject (40 or more)
+        if (marks < 40) {
+          passedAll = false;
+        }
+
+        selected.push(subjects[i].name);
+        totalMarks += marks;                 // arithmetic + assignment
+      }
+
+      if (selected.length === 0) {
+        showError("Please select at least one subject.");
+        return;
+      }
+
+      // Task 20: error message for marks outside 0-100
+      if (!allValid) {
+        showError("Invalid marks! Marks must be between 0 and 100 for every selected subject.");
+        return;
+      }
+
+      // Arithmetic operator: average marks
+      var averageMarks = totalMarks / selected.length;
+
+      // if-else-if-else: grade from the average
+      var grade;
+      if (averageMarks >= 90) {
+        grade = "A+";
+      } else if (averageMarks >= 80) {
+        grade = "A";
+      } else if (averageMarks >= 70) {
+        grade = "B";
+      } else if (averageMarks >= 60) {
+        grade = "C";
+      } else if (averageMarks >= 40) {
+        grade = "D";
+      } else {
+        grade = "Fail";
+      }
+
+      // Ternary operator: eligibility for the next semester
+      var eligibility = (passedAll && grade !== "Fail")
+        ? "Eligible for the next semester"
+        : "Not eligible for the next semester";
+
+      // Display everything on the webpage with DOM methods
+      message.textContent = "Report generated for " + studentName + ".";
+      message.className = "success-text";
+
+      addResult("Student Name", studentName);
+      addResult("Student ID", studentId);
+      addResult("Course", course);
+      addResult("Gender", gender);
+      addResult("Subjects", selected.join(", "));
+      addResult("Total Marks", totalMarks + " / " + (selected.length * 100));
+      addResult("Average Marks", averageMarks.toFixed(2));
+      addResult("Grade", grade);
+      addResult("Result", passedAll ? "Passed all subjects" : "Failed in one or more subjects",
+                passedAll ? "pass" : "fail");
+      addResult("Next Semester", eligibility, passedAll && grade !== "Fail" ? "pass" : "fail");
+    }
+
+    document.getElementById("calcBtn").addEventListener("click", calculatePerformance);
+
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      resultList.innerHTML = "";
+      message.textContent = 'Fill in the form and click "Calculate Performance".';
+      message.className = "placeholder-text";
+    });
+
+    // Welcome message, confirm and prompt when the page loads
+    window.addEventListener("load", function () {
+      alert("Welcome to the Student Academic Performance Dashboard!");
+
+      var wantsToCalculate = confirm("Do you want to calculate your academic performance?");
+      if (wantsToCalculate) {
+        var enteredName = prompt("Enter the student's name:");
+        if (enteredName) {
+          document.getElementById("studentName").value = enteredName;
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>

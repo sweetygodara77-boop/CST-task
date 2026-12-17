@@ -1,0 +1,36 @@
+/* Task 8: Universal selector - text color of all elements to dark grey */
+* {
+  color: darkgrey;
+}
+
+/* Task 5: Element selector - paragraphs dark green */
+p {
+  color: darkgreen;
+}
+
+/* Task 6: Class selector - event section background light yellow */
+.event-info {
+  background-color: lightyellow;
+  padding: 15px;
+  margin: 20px;
+}
+
+/* Task 7: ID selector - main heading background light blue */
+#main-heading {
+  background-color: lightblue;
+  padding: 10px;
+}
+
+/* Task 9: Grouping selector - heading and paragraphs background light grey */
+h1, p {
+  background-color: lightgrey;
+}
+
+/* Task 4: Span highlights */
+.event-name {
+  color: blue;
+}
+
+.venue {
+  color: red;
+}
